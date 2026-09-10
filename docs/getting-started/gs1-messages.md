@@ -67,7 +67,7 @@ and
 [`GS1Message.element_strings.filter()`][biip.gs1_element_strings.GS1ElementStrings.filter]:
 
 ```python
->>> element_string = result.gs1_message.element_strings.(ai="00")
+>>> element_string = result.gs1_message.element_strings.get(ai="00")
 >>> element_string.ai.data_title
 'SSCC'
 >>> element_string.sscc.prefix.usage
