@@ -54,6 +54,8 @@ def parse(
         assert result.symbology_identifier
         value = value[len(result.symbology_identifier) :]
 
+    is_http_uri = value.lower().startswith(("http://", "https://"))
+
     # Select parsers
     queue: ParseQueue = []
     if result.symbology_identifier is not None:
@@ -69,7 +71,7 @@ def parse(
             in GS1Symbology.with_gs1_digital_link_uri()
         ):
             queue.append((_parse_gs1_digital_link_uri, value))
-    elif value.startswith("http"):
+    elif is_http_uri:
         queue.append((_parse_gs1_digital_link_uri, value))
     if not queue:
         # If we're not able to select a subset based on Symbology Identifiers,

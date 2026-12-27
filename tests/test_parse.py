@@ -910,6 +910,26 @@ def test_parse_with_separator_char() -> None:
     assert result.gs1_message.as_hri() == "(10)1313(15)210526"
 
 
+@pytest.mark.parametrize(
+    "value",
+    [
+        # Uppercase URI scheme
+        "HTTPS://example.com/01/09521101530001/10/ABC123?17=270104",
+    ],
+)
+def test_parse_gs1_digital_link_uri(value: str) -> None:
+    result = parse(value)
+
+    assert result.gs1_digital_link_uri_error is None
+    assert result.gs1_digital_link_uri is not None
+    assert (
+        result.gs1_digital_link_uri.as_gs1_message().as_hri()
+        == "(01)09521101530001(10)ABC123(17)270104"
+    )
+    assert result.gtin is not None
+    assert result.gtin.value == "09521101530001"
+
+
 def test_parse_invalid_data() -> None:
     result = parse("abc")
 
