@@ -44,12 +44,12 @@ dev = [
 ]
 docs = [
     "mkdocstrings-python>=2.0.1",
-    "zensical>=0.0.69",
+    "zensical==0.1.7",
     { include-group = "ruff" },
 ]
-mypy = ["mypy==2.4.1"]
+mypy = ["mypy==2.5.0"]
 pyright = ["basedpyright==1.40.2"]
-ruff = ["ruff==0.17.6"]
+ruff = ["ruff==0.17.8"]
 scripts = [
     "beautifulsoup4>=4.13.3",
     "httpx>=0.28.1",
@@ -61,7 +61,7 @@ tests = [
     "pytest-cov>=6.0.0",
     "rich>=13.9.4",
 ]
-ty = ["ty==0.0.109"]
+ty = ["ty==1.5.0"]
 zizmor = ["zizmor==1.33.1"]
 
 
