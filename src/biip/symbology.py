@@ -195,6 +195,12 @@ class GS1Symbology(Enum):
     GS1_DOTCODE = "J1"
     """GS1 DotCode"""
 
+    DATA_MATRIX = "d1"
+    """Data Matrix"""
+
+    QR_CODE = "Q1"
+    """QR Code"""
+
     @classmethod
     def with_gs1_messages(cls) -> set[GS1Symbology]:
         """Symbologies that may contain GS1 messages."""
@@ -209,7 +215,7 @@ class GS1Symbology(Enum):
     @classmethod
     def with_gs1_digital_link_uri(cls) -> set[GS1Symbology]:
         """Symbologies that may contain GS1 Digital Link URIs."""
-        return {cls.GS1_DATAMATRIX, cls.GS1_QR_CODE}
+        return {cls.DATA_MATRIX, cls.QR_CODE}
 
     @classmethod
     def with_gtin(cls) -> set[GS1Symbology]:

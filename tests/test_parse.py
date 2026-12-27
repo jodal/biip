@@ -739,15 +739,15 @@ from biip.upc import Upc, UpcFormat
         ),
         (
             # GS1 Digital Link URI with GTIN-12, lot number, and expiration date
-            # with GS1 QR Code symbology identifier
-            "]Q3https://example.com/01/614141123452/10/ABC123?15=250330",
+            # with QR Code symbology identifier
+            "]Q1https://example.com/01/614141123452/10/ABC123?15=250330",
             ParseResult(
-                value="]Q3https://example.com/01/614141123452/10/ABC123?15=250330",
+                value="]Q1https://example.com/01/614141123452/10/ABC123?15=250330",
                 symbology_identifier=SymbologyIdentifier(
-                    value="]Q3",
+                    value="]Q1",
                     iso_symbology=ISOSymbology.QR_CODE,
-                    modifiers="3",
-                    gs1_symbology=GS1Symbology.GS1_QR_CODE,
+                    modifiers="1",
+                    gs1_symbology=GS1Symbology.QR_CODE,
                 ),
                 gtin=Gtin(
                     value="00614141123452",
@@ -764,10 +764,6 @@ from biip.upc import Upc, UpcFormat
                     number_system_digit=6,
                     payload="61414112345",
                     check_digit=2,
-                ),
-                gs1_message_error=(
-                    "Failed to get GS1 Application Identifier from "
-                    "'https://example.com/01/614141123452/10/ABC123?15=250330'."
                 ),
                 gs1_digital_link_uri=GS1DigitalLinkURI(
                     value="https://example.com/01/614141123452/10/ABC123?15=250330",
@@ -908,6 +904,58 @@ def test_parse_with_separator_char() -> None:
 
     assert result.gs1_message is not None
     assert result.gs1_message.as_hri() == "(10)1313(15)210526"
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        # Data Matrix containing a GS1 Digital Link URI
+        "]d1https://example.com/01/09521101530001/10/ABC123?17=270104",
+        # Uppercase URI scheme
+        "HTTPS://example.com/01/09521101530001/10/ABC123?17=270104",
+        "]Q1HTTPS://example.com/01/09521101530001/10/ABC123?17=270104",
+    ],
+)
+def test_parse_gs1_digital_link_uri(value: str) -> None:
+    result = parse(value)
+
+    assert result.gs1_digital_link_uri_error is None
+    assert result.gs1_digital_link_uri is not None
+    assert (
+        result.gs1_digital_link_uri.as_gs1_message().as_hri()
+        == "(01)09521101530001(10)ABC123(17)270104"
+    )
+    assert result.gtin is not None
+    assert result.gtin.value == "09521101530001"
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        # Data Matrix and QR Code
+        "]d109521101530001",
+        "]Q109521101530001",
+        # GS1 DataMatrix and GS1 QR Code
+        "]d20109521101530001",
+        "]Q30109521101530001",
+    ],
+)
+def test_parse_2d_symbols_without_uri(value: str) -> None:
+    result = parse(value)
+
+    assert result.gtin is not None
+    assert result.gtin.value == "09521101530001"
+    assert result.gs1_digital_link_uri is None
+    assert result.gs1_digital_link_uri_error is None
+
+
+@pytest.mark.parametrize("symbology_identifier", ["]d2", "]Q3"])
+def test_parse_gs1_2d_symbols_with_uri(symbology_identifier: str) -> None:
+    result = parse(f"{symbology_identifier}https://example.com/01/09521101530001")
+
+    assert result.gs1_digital_link_uri is None
+    assert result.gs1_message is None
+    assert result.gs1_message_error is not None
 
 
 def test_parse_invalid_data() -> None:

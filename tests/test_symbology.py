@@ -14,8 +14,12 @@ def test_gs1_symbology_with_gs1_messages() -> None:
 
 
 def test_gs1_symbology_with_gs1_digital_link_uri() -> None:
-    assert GS1Symbology.GS1_DATAMATRIX in GS1Symbology.with_gs1_digital_link_uri()
-    assert GS1Symbology.GS1_QR_CODE in GS1Symbology.with_gs1_digital_link_uri()
+    assert GS1Symbology.DATA_MATRIX in GS1Symbology.with_gs1_digital_link_uri()
+    assert GS1Symbology.QR_CODE in GS1Symbology.with_gs1_digital_link_uri()
+
+    # GS1 DataMatrix and GS1 QR Code contain element strings.
+    assert GS1Symbology.GS1_DATAMATRIX not in GS1Symbology.with_gs1_digital_link_uri()
+    assert GS1Symbology.GS1_QR_CODE not in GS1Symbology.with_gs1_digital_link_uri()
 
 
 def test_gs1_symbology_with_gtin() -> None:

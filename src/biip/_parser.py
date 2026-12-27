@@ -29,9 +29,12 @@ def parse(
 
     The current strategy is:
 
-    1. If Symbology Identifier prefix indicates a GTIN or GS1 Message,
-       attempt to parse and validate as that.
-    2. Else, if not Symbology Identifier, attempt to parse with all parsers.
+    1. If the Symbology Identifier prefix indicates a GTIN, a GS1 Message, or a
+       GS1 Digital Link URI, attempt to parse and validate as that. Values are
+       only parsed as GS1 Digital Link URIs if they are HTTP or HTTPS URIs.
+    2. Else, if there is no Symbology Identifier and the value is an HTTP or
+       HTTPS URI, attempt to parse as a GS1 Digital Link URI.
+    3. Else, attempt to parse with all other parsers.
 
     Args:
         value: The data to classify and parse.
@@ -54,6 +57,8 @@ def parse(
         assert result.symbology_identifier
         value = value[len(result.symbology_identifier) :]
 
+    is_http_uri = value.lower().startswith(("http://", "https://"))
+
     # Select parsers
     queue: ParseQueue = []
     if result.symbology_identifier is not None:
@@ -65,11 +70,12 @@ def parse(
         ):
             queue.append((_parse_gs1_message, value))
         if (
-            result.symbology_identifier.gs1_symbology
+            is_http_uri
+            and result.symbology_identifier.gs1_symbology
             in GS1Symbology.with_gs1_digital_link_uri()
         ):
             queue.append((_parse_gs1_digital_link_uri, value))
-    elif value.startswith("http"):
+    elif is_http_uri:
         queue.append((_parse_gs1_digital_link_uri, value))
     if not queue:
         # If we're not able to select a subset based on Symbology Identifiers,
