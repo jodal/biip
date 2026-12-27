@@ -8,6 +8,7 @@ repo_url = "https://github.com/jodal/biip"
 edit_uri = "edit/main/docs/"
 extra_css = ["stylesheets/extra.css"]
 extra_javascript = ["javascript/readthedocs.js"]
+exclude_docs = "/_theme/"
 nav = [
     {"Introduction" = [
         "index.md",
@@ -90,9 +91,6 @@ toggle.name = "Switch to light mode"
 [[project.extra.social]]
 icon = "fontawesome/brands/github"
 link = "https://github.com/jodal/biip"
-
-[project.plugins.exclude]
-glob = ["_theme/*"]
 
 [project.plugins.llmstxt]
 full_output = "llms-full.txt"
