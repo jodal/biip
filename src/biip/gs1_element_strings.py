@@ -281,15 +281,23 @@ class GS1ElementString:
 
         try:
             match self.ai.ai:
-                case "11" | "12" | "13" | "15" | "16" | "17" | "4326" | "7006":
+                case "11" | "12" | "13" | "15" | "16" | "17" | "4326":
                     # Date
                     date = _parse_date(self.value)
+                case "7006":
+                    # Date, where the day is required
+                    date = _parse_date(self.value, day_required=True)
                 case "7007":
-                    # Date or date range
+                    # Date or date range, where the day is required
                     date, date_end = _parse_date_or_date_range(self.value)
-                case "4324" | "4325" | "7003" | "7011" | "8008":
+                case "4324" | "4325" | "7003" | "8008":
                     # Date and time, where some or all of the time may be optional
                     date, datetime = _parse_date_and_datetime(self.value)
+                case "7011":
+                    # Date and optional time, where the day is required
+                    date, datetime = _parse_date_and_datetime(
+                        self.value, day_required=True
+                    )
                 case _:
                     return self
         except ValueError as exc:
@@ -377,26 +385,32 @@ class GS1ElementString:
         return f"{self.ai}{self.value}"
 
 
-def _parse_date(value: str) -> dt.date:
+def _parse_date(value: str, *, day_required: bool = False) -> dt.date:
     year = int(value[0:2])
     year += _get_century(year)
     month = int(value[2:4])
     day = int(value[4:6])
-    if day == 0:
+    if day == 0 and not day_required:
         day = _get_last_day_of_month(year, month)
     return dt.date(year, month, day)
 
 
 def _parse_date_or_date_range(value: str) -> tuple[dt.date, dt.date | None]:
-    start = _parse_date(value[:6])
+    start = _parse_date(value[:6], day_required=True)
     if not value[6:]:
         return start, None
 
-    return start, _parse_date(value[6:])
+    end = _parse_date(value[6:], day_required=True)
+    if end <= start:
+        msg = f"Expected end date to be after {start}, got {end}."
+        raise ValueError(msg)
+    return start, end
 
 
-def _parse_date_and_datetime(value: str) -> tuple[dt.date, dt.datetime | None]:
-    date = _parse_date(value[:6])
+def _parse_date_and_datetime(
+    value: str, *, day_required: bool = False
+) -> tuple[dt.date, dt.datetime | None]:
+    date = _parse_date(value[:6], day_required=day_required)
     time = value[6:]
     if not time or time == "9999":
         return date, None
