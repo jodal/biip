@@ -44,7 +44,7 @@ dev = [
 ]
 docs = [
     "mkdocstrings-python>=2.0.1",
-    "zensical>=0.0.69",
+    "zensical==0.1.7",
     { include-group = "ruff" },
 ]
 mypy = ["mypy==2.5.0"]
