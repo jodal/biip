@@ -49,12 +49,11 @@ Link URIs are used in the
 - [x] Everything supported for GS1 messages are also supported for GS1 Digital
       Link URIs.
 - [x] Parse GS1 Digital Link URIs, both canonical and non-canonical URIs.
-- [x] Encode GS1 Digital Link URIs, both canonical and with custom
-      domains, path prefixes, and with short names instead of AIs for the fields
-      encoded in the path.
+- [x] Encode GS1 Digital Link URIs, both canonical and with custom domains and
+      path prefixes.
 - [x] Encode as GS1 messages.
 - [ ] Parse compressed GS1 Digital Link URIs is not supported.
-- [ ] Encode as compressed GS1 Dgitial Link URIs is not supported.
+- [ ] Encode as compressed GS1 Digital Link URIs is not supported.
 
 ## GLN (Global Location Number)
 
