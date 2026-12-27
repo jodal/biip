@@ -343,10 +343,29 @@ def test_extract_fails_with_invalid_date(ai_code: str, bad_value: str) -> None:
     with pytest.raises(ParseError) as exc_info:
         GS1ElementString.extract(f"{ai_code}{bad_value}")
 
-    assert (
-        str(exc_info.value)
-        == f"Failed to parse GS1 AI {ai} date/time from {bad_value!r}."
+    assert str(exc_info.value).startswith(
+        f"Failed to parse GS1 AI {ai} date/time from {bad_value!r}: "
     )
+
+
+@pytest.mark.parametrize(
+    ("value", "reason"),
+    [
+        # The first two reasons are from the standard library, and the exact
+        # wording depends on the Python version.
+        ("7006251301", "month must be in 1..12"),
+        ("70032509012500", "hour must be in 0..23"),
+        (
+            "7007251031250901",
+            "Expected end date to be after 2025-10-31, got 2025-09-01.",
+        ),
+    ],
+)
+def test_extract_with_invalid_date_includes_reason(value: str, reason: str) -> None:
+    with pytest.raises(ParseError) as exc_info:
+        GS1ElementString.extract(value)
+
+    assert reason in str(exc_info.value)
 
 
 def test_extract_with_invalid_date_range_when_not_verifying_dates() -> None:

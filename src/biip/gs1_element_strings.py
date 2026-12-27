@@ -312,7 +312,9 @@ class GS1ElementString:
         except ValueError as exc:
             if not config.gs1_element_strings_verify_date:
                 return self
-            msg = f"Failed to parse GS1 AI {self.ai} date/time from {self.value!r}."
+            msg = (
+                f"Failed to parse GS1 AI {self.ai} date/time from {self.value!r}: {exc}"
+            )
             raise ParseError(msg) from exc
 
         return replace(self, date=date, date_end=date_end, datetime=datetime)
