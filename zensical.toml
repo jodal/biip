@@ -51,6 +51,7 @@ nav = [
 [project.theme]
 custom_dir = "docs/_theme"
 features = [
+    "content.action.copy",
     "content.action.edit",
     "navigation.footer",
     "navigation.indexes",
@@ -92,6 +93,15 @@ link = "https://github.com/jodal/biip"
 
 [project.plugins.exclude]
 glob = ["_theme/*"]
+
+[project.plugins.llmstxt]
+full_output = "llms-full.txt"
+
+[project.plugins.llmstxt.sections]
+"Introduction" = ["index.md", "features.md"]
+"Getting started" = ["getting-started/*.md"]
+"Reference" = ["reference/*.md"]
+"Upgrading" = ["upgrading/*.md"]
 
 [project.plugins.mkdocstrings]
 default_handler = "python"
