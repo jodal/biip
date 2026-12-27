@@ -8,6 +8,8 @@ repo_url = "https://github.com/jodal/biip"
 edit_uri = "edit/main/docs/"
 extra_css = ["stylesheets/extra.css"]
 extra_javascript = ["javascript/readthedocs.js"]
+strict = true
+exclude_docs = "/_theme/"
 nav = [
     {"Introduction" = [
         "index.md",
@@ -51,6 +53,7 @@ nav = [
 [project.theme]
 custom_dir = "docs/_theme"
 features = [
+    "content.action.copy",
     "content.action.edit",
     "navigation.footer",
     "navigation.indexes",
@@ -90,8 +93,14 @@ toggle.name = "Switch to light mode"
 icon = "fontawesome/brands/github"
 link = "https://github.com/jodal/biip"
 
-[project.plugins.exclude]
-glob = ["_theme/*"]
+[project.plugins.llmstxt]
+full_output = "llms-full.txt"
+
+[project.plugins.llmstxt.sections]
+"Introduction" = ["index.md", "features.md"]
+"Getting started" = ["getting-started/*.md"]
+"Reference" = ["reference/*.md"]
+"Upgrading" = ["upgrading/*.md"]
 
 [project.plugins.mkdocstrings]
 default_handler = "python"
@@ -116,6 +125,8 @@ show_root_toc_entry = false
 show_symbol_type_heading = true
 show_symbol_type_toc = true
 show_signature_annotations = true
+
+[project.plugins.social]
 
 [project.markdown_extensions.pymdownx.blocks.admonition]
 

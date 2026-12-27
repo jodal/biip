@@ -19,7 +19,7 @@ following URI:
 https://www.example.com/products/01/07032069804988?10=0329&15=210526
 ```
 
-They put this in a GS1 QR code or a GS1 DataMatrix barcode, and print it on the
+They put this in a QR Code or a Data Matrix barcode, and print it on the
 product.
 
 When a consumer scans the barcode, they are taken to the product page. When the
