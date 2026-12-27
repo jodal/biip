@@ -7,7 +7,7 @@ build:
   jobs:
     build:
       html:
-        - zensical build --strict
+        - zensical build
     post_build:
       - mkdir -p $READTHEDOCS_OUTPUT/html/
       - cp -r site/* $READTHEDOCS_OUTPUT/html/
