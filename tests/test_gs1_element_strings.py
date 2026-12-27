@@ -281,6 +281,28 @@ def test_extract_date_and_datetime(
 
 
 @pytest.mark.parametrize(
+    ("value", "expected_date", "expected_date_end"),
+    [
+        # Best before date
+        ("15250901", dt.date(2025, 9, 1), None),
+        # Harvest date
+        ("7007250901", dt.date(2025, 9, 1), None),
+        # Harvest date range
+        ("7007250901251031", dt.date(2025, 9, 1), dt.date(2025, 10, 31)),
+        ("7007251231260101", dt.date(2025, 12, 31), dt.date(2026, 1, 1)),
+    ],
+)
+def test_extract_date_range(
+    value: str, expected_date: dt.date, expected_date_end: dt.date | None
+) -> None:
+    element_string = GS1ElementString.extract(value)
+
+    assert element_string.date == expected_date
+    assert element_string.date_end == expected_date_end
+    assert element_string.datetime is None
+
+
+@pytest.mark.parametrize(
     ("ai_code", "bad_value"),
     [
         # Bad production date

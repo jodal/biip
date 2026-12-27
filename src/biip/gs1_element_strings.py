@@ -100,7 +100,17 @@ class GS1ElementString:
     """The SSCC parse error, if parsing as an SSCC was attempted and failed."""
 
     date: dt.date | None = None
-    """A date created from the element string, if the AI represents a date."""
+    """A date created from the element string, if the AI represents a date.
+
+    If the element string contains a date range, this is the start of the range.
+    """
+
+    date_end: dt.date | None = None
+    """The end of the date range, if the element string contains a date range.
+
+    The start of the range is in
+    [`date`][biip.gs1_element_strings.GS1ElementString.date].
+    """
 
     datetime: dt.datetime | None = None
     """A datetime created from the element string, if the AI represents a datetime."""
@@ -266,16 +276,17 @@ class GS1ElementString:
         return replace(self, sscc=sscc, sscc_error=sscc_error)
 
     def _with_date_and_datetime(self, *, config: ParseConfig) -> GS1ElementString:
+        date_end = None
+        datetime = None
+
         try:
             match self.ai.ai:
                 case "11" | "12" | "13" | "15" | "16" | "17" | "4326" | "7006":
                     # Date
                     date = _parse_date(self.value)
-                    datetime = None
                 case "7007":
                     # Date or date range
-                    date, *_ = [_parse_date(group) for group in self.pattern_groups]
-                    datetime = None
+                    date, date_end = _parse_date_or_date_range(self.value)
                 case "4324" | "4325" | "7003" | "7011" | "8008":
                     # Date and time, where some or all of the time may be optional
                     date, datetime = _parse_date_and_datetime(self.value)
@@ -287,7 +298,7 @@ class GS1ElementString:
             msg = f"Failed to parse GS1 AI {self.ai} date/time from {self.value!r}."
             raise ParseError(msg) from exc
 
-        return replace(self, date=date, datetime=datetime)
+        return replace(self, date=date, date_end=date_end, datetime=datetime)
 
     def _with_decimal(self) -> GS1ElementString:
         variable_measure = self.ai.ai[:2] in (
@@ -350,6 +361,7 @@ class GS1ElementString:
         yield "sscc", self.sscc, None
         yield "sscc_error", self.sscc_error, None
         yield "date", self.date, None
+        yield "date_end", self.date_end, None
         yield "datetime", self.datetime, None
         yield "decimal", self.decimal, None
         yield "money", self.money, None
@@ -373,6 +385,14 @@ def _parse_date(value: str) -> dt.date:
     if day == 0:
         day = _get_last_day_of_month(year, month)
     return dt.date(year, month, day)
+
+
+def _parse_date_or_date_range(value: str) -> tuple[dt.date, dt.date | None]:
+    start = _parse_date(value[:6])
+    if not value[6:]:
+        return start, None
+
+    return start, _parse_date(value[6:])
 
 
 def _parse_date_and_datetime(value: str) -> tuple[dt.date, dt.datetime | None]:
