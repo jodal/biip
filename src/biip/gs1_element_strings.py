@@ -100,7 +100,17 @@ class GS1ElementString:
     """The SSCC parse error, if parsing as an SSCC was attempted and failed."""
 
     date: dt.date | None = None
-    """A date created from the element string, if the AI represents a date."""
+    """A date created from the element string, if the AI represents a date.
+
+    If the element string contains a date range, this is the start of the range.
+    """
+
+    date_end: dt.date | None = None
+    """The end of the date range, if the element string contains a date range.
+
+    The start of the range is in
+    [`date`][biip.gs1_element_strings.GS1ElementString.date].
+    """
 
     datetime: dt.datetime | None = None
     """A datetime created from the element string, if the AI represents a datetime."""
@@ -266,38 +276,37 @@ class GS1ElementString:
         return replace(self, sscc=sscc, sscc_error=sscc_error)
 
     def _with_date_and_datetime(self, *, config: ParseConfig) -> GS1ElementString:
-        if self.ai.ai not in (
-            "11",
-            "12",
-            "13",
-            "15",
-            "16",
-            "17",
-            "4324",
-            "4325",
-            "4326",
-            "7003",
-            "7006",
-            "7007",
-            "7011",
-            "8008",
-        ):
-            return self
+        date_end = None
+        datetime = None
 
         try:
-            if self.ai.ai == "7007":
-                # Harvest date is YYMMDD[YYMMDD], a date or a date range.
-                dates = [_parse_date_and_datetime(g)[0] for g in self.pattern_groups]
-                date, datetime = dates[0], None
-            else:
-                date, datetime = _parse_date_and_datetime(self.value)
+            match self.ai.ai:
+                case "11" | "12" | "13" | "15" | "16" | "17" | "4326":
+                    # Date
+                    date = _parse_date(self.value)
+                case "7006":
+                    # Date, where the day is required
+                    date = _parse_date(self.value, day_required=True)
+                case "7007":
+                    # Date or date range, where the day is required
+                    date, date_end = _parse_date_or_date_range(self.value)
+                case "4324" | "4325" | "7003" | "8008":
+                    # Date and time, where some or all of the time may be optional
+                    date, datetime = _parse_date_and_datetime(self.value)
+                case "7011":
+                    # Date and optional time, where the day is required
+                    date, datetime = _parse_date_and_datetime(
+                        self.value, day_required=True
+                    )
+                case _:
+                    return self
         except ValueError as exc:
             if not config.gs1_element_strings_verify_date:
                 return self
             msg = f"Failed to parse GS1 AI {self.ai} date/time from {self.value!r}."
             raise ParseError(msg) from exc
 
-        return replace(self, date=date, datetime=datetime)
+        return replace(self, date=date, date_end=date_end, datetime=datetime)
 
     def _with_decimal(self) -> GS1ElementString:
         variable_measure = self.ai.ai[:2] in (
@@ -360,6 +369,7 @@ class GS1ElementString:
         yield "sscc", self.sscc, None
         yield "sscc_error", self.sscc_error, None
         yield "date", self.date, None
+        yield "date_end", self.date_end, None
         yield "datetime", self.datetime, None
         yield "decimal", self.decimal, None
         yield "money", self.money, None
@@ -375,26 +385,40 @@ class GS1ElementString:
         return f"{self.ai}{self.value}"
 
 
-def _parse_date_and_datetime(value: str) -> tuple[dt.date, dt.datetime | None]:
-    pairs = [value[i : i + 2] for i in range(0, len(value), 2)]
-
-    year = int(pairs[0])
+def _parse_date(value: str, *, day_required: bool = False) -> dt.date:
+    year = int(value[0:2])
     year += _get_century(year)
-    month = int(pairs[1])
-    day = int(pairs[2])
-    if day == 0:
+    month = int(value[2:4])
+    day = int(value[4:6])
+    if day == 0 and not day_required:
         day = _get_last_day_of_month(year, month)
-    date = dt.date(year, month, day)
-    if not pairs[3:]:
+    return dt.date(year, month, day)
+
+
+def _parse_date_or_date_range(value: str) -> tuple[dt.date, dt.date | None]:
+    start = _parse_date(value[:6], day_required=True)
+    if not value[6:]:
+        return start, None
+
+    end = _parse_date(value[6:], day_required=True)
+    if end <= start:
+        msg = f"Expected end date to be after {start}, got {end}."
+        raise ValueError(msg)
+    return start, end
+
+
+def _parse_date_and_datetime(
+    value: str, *, day_required: bool = False
+) -> tuple[dt.date, dt.datetime | None]:
+    date = _parse_date(value[:6], day_required=day_required)
+    time = value[6:]
+    if not time or time == "9999":
         return date, None
 
-    hour = int(pairs[3])
-    minute = int(pairs[4] if pairs[4:] else 0)
-    seconds = int(pairs[5] if pairs[5:] else 0)
-    if hour == 99 and minute == 99:
-        return date, None
-
-    return date, dt.datetime(year, month, day, hour, minute, seconds)  # noqa: DTZ001
+    hour = int(time[0:2])
+    minute = int(time[2:4] or 0)
+    second = int(time[4:6] or 0)
+    return date, dt.datetime.combine(date, dt.time(hour, minute, second))
 
 
 def _get_century(two_digit_year: int) -> int:
