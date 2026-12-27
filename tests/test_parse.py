@@ -930,6 +930,26 @@ def test_parse_gs1_digital_link_uri(value: str) -> None:
     assert result.gtin.value == "09521101530001"
 
 
+@pytest.mark.parametrize(
+    "value",
+    [
+        # Data Matrix and QR Code
+        "]d109521101530001",
+        "]Q109521101530001",
+        # GS1 DataMatrix and GS1 QR Code
+        "]d20109521101530001",
+        "]Q30109521101530001",
+    ],
+)
+def test_parse_2d_symbols_without_uri(value: str) -> None:
+    result = parse(value)
+
+    assert result.gtin is not None
+    assert result.gtin.value == "09521101530001"
+    assert result.gs1_digital_link_uri is None
+    assert result.gs1_digital_link_uri_error is None
+
+
 def test_parse_invalid_data() -> None:
     result = parse("abc")
 
