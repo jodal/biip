@@ -40,7 +40,7 @@ _PrefixTrieNode = Union[dict[str, "_PrefixTrieNode"], tuple[int, str]]  # noqa: 
 _CompanyPrefixTrieNode = Union[dict[str, "_CompanyPrefixTrieNode"], int]  # noqa: UP007
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GS1Prefix:
     """Prefix assigned by GS1.
 
@@ -101,7 +101,7 @@ class GS1Prefix:
         return None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GS18Prefix:
     """GS1-8 Prefix assigned by GS1.
 
@@ -170,7 +170,7 @@ class GS18Prefix:
         raise NotImplementedError(msg)  # pragma: no cover
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GS1CompanyPrefix:
     """Company prefix assigned by GS1.
 

@@ -116,7 +116,7 @@ class RcnRegion(Enum):
         }.get(self)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Rcn(Gtin):
     """Data class containing an RCN.
 

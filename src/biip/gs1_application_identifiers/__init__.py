@@ -30,7 +30,7 @@ from importlib import resources
 from biip import ParseError
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GS1ApplicationIdentifier:
     """GS1 Application Identifier (AI).
 

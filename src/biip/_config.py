@@ -9,7 +9,7 @@ if TYPE_CHECKING:
     from biip.rcn import RcnRegion
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ParseConfig:
     """Configuration options for parsers.
 

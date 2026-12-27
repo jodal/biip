@@ -68,7 +68,7 @@ except ImportError:  # pragma: no cover
     have_moneyed = False
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GS1ElementString:
     """A GS1 element string consists of an Application Identifier (AI) and a value."""
 

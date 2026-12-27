@@ -82,7 +82,7 @@ class UpcFormat(Enum):
         return f"UpcFormat.{self.name}"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Upc:
     """Data class containing an UPC."""
 
