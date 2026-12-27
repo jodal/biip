@@ -266,6 +266,10 @@ def test_parse_fails_when_not_matching_full_pattern(
         ("7007250901251031", dt.date(2025, 9, 1), None),
         ("7011030102", dt.date(2003, 1, 2), None),
         ("70110301021430", dt.date(2003, 1, 2), dt.datetime(2003, 1, 2, 14, 30)),  # noqa: DTZ001
+        ("725019230102", dt.date(1923, 1, 2), None),
+        ("725020240229", dt.date(2024, 2, 29), None),
+        ("7251192301021430", dt.date(1923, 1, 2), dt.datetime(1923, 1, 2, 14, 30)),  # noqa: DTZ001
+        ("7251202402290000", dt.date(2024, 2, 29), dt.datetime(2024, 2, 29, 0, 0)),  # noqa: DTZ001
         ("800800010214", dt.date(2000, 1, 2), dt.datetime(2000, 1, 2, 14, 0)),  # noqa: DTZ001
         ("80080001021415", dt.date(2000, 1, 2), dt.datetime(2000, 1, 2, 14, 15)),  # noqa: DTZ001
         ("8008000102141516", dt.date(2000, 1, 2), dt.datetime(2000, 1, 2, 14, 15, 16)),  # noqa: DTZ001
@@ -323,6 +327,14 @@ def test_extract_date_range(
         # Test by date without day
         ("7011", "250900"),
         ("7011", "2509001430"),
+        # Bad date of birth
+        ("7250", "20230229"),
+        # Date of birth without day
+        ("7250", "20230200"),
+        # Bad date and time of birth
+        ("7251", "202302291430"),
+        # Date and time of birth without day
+        ("7251", "202302001430"),
     ],
 )
 def test_extract_fails_with_invalid_date(ai_code: str, bad_value: str) -> None:
