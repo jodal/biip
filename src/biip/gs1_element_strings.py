@@ -298,6 +298,15 @@ class GS1ElementString:
                     date, datetime = _parse_date_and_datetime(
                         self.value, day_required=True
                     )
+                case "7250":
+                    # Date with four-digit year
+                    date = dt.date.fromisoformat(self.value)
+                case "7251":
+                    # Date and time with four-digit year
+                    datetime = dt.datetime.fromisoformat(
+                        f"{self.value[:8]}T{self.value[8:]}"
+                    )
+                    date = datetime.date()
                 case _:
                     return self
         except ValueError as exc:
