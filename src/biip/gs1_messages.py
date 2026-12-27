@@ -127,7 +127,7 @@ if TYPE_CHECKING:
     from biip.gs1_digital_link_uris import GS1DigitalLinkURI
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GS1Message:
     """A GS1 message is the result of a single barcode scan.
 

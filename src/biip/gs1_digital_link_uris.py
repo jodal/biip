@@ -137,7 +137,7 @@ if TYPE_CHECKING:
     from biip.gs1_messages import GS1Message
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GS1DigitalLinkURI:
     """A GS1 Digital Link URI is a URI that contains GS1 element strings."""
 

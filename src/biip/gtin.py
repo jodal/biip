@@ -95,7 +95,7 @@ class GtinFormat(IntEnum):
         return int(self)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Gtin:
     """Data class containing a GTIN."""
 

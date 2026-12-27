@@ -227,7 +227,7 @@ class GS1Symbology(Enum):
         return f"GS1Symbology.{self.name}"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SymbologyIdentifier:
     """Data class containing a Symbology Identifier."""
 

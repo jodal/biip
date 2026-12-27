@@ -96,7 +96,7 @@ def parse(
     return result
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ParseResult:
     """Results from a successful barcode parsing."""
 
