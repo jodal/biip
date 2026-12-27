@@ -69,7 +69,7 @@ def parse(
             in GS1Symbology.with_gs1_digital_link_uri()
         ):
             queue.append((_parse_gs1_digital_link_uri, value))
-    elif value.startswith("http"):
+    if not queue and value.lower().startswith("http"):
         queue.append((_parse_gs1_digital_link_uri, value))
     if not queue:
         # If we're not able to select a subset based on Symbology Identifiers,
