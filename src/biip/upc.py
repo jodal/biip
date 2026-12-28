@@ -319,6 +319,12 @@ def _upc_a_to_upc_e_suppression(value: str) -> str:
     assert len(value) == 12
     assert value.isdecimal()
 
+    msg = f"UPC-A {value!r} cannot be represented as UPC-E."
+
+    if int(value[0]) not in (0, 1):
+        # UPC-E only supports number system 0 and 1.
+        raise EncodeError(msg)
+
     check_digit = int(value[11])
 
     if int(value[10]) in (5, 6, 7, 8, 9) and value[6:10] == "0000" and value[5] != "0":
@@ -337,5 +343,4 @@ def _upc_a_to_upc_e_suppression(value: str) -> str:
         # UPC-E suppression, condition D
         return f"{value[:4]}{value[9:11]}3{check_digit}"
 
-    msg = f"UPC-A {value!r} cannot be represented as UPC-E."
     raise EncodeError(msg)
