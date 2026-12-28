@@ -66,6 +66,10 @@ def test_as_upc_a(value: str, expected: str) -> None:
             "086700000939",
             "08679339",
         ),
+        (  # 12-digit UPC-A, number system 1.
+            "118000007964",
+            "11879604",
+        ),
     ],
 )
 def test_as_upc_e(value: str, expected: str) -> None:
@@ -77,6 +81,26 @@ def test_as_upc_e_when_suppression_is_not_possible() -> None:
         Upc.parse("123456789012").as_upc_e()
 
     assert str(exc_info.value) == "UPC-A '123456789012' cannot be represented as UPC-E."
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "223456000077",  # Number system 2, condition A
+        "323450000018",  # Number system 3, condition B
+        "463200009714",  # Number system 4, condition C
+        "586700000934",  # Number system 5, condition D
+        "623456000075",  # Number system 6, condition A
+        "723450000016",  # Number system 7, condition B
+        "863200009712",  # Number system 8, condition C
+        "986700000932",  # Number system 9, condition D
+    ],
+)
+def test_as_upc_e_when_number_system_is_not_supported(value: str) -> None:
+    with pytest.raises(EncodeError) as exc_info:
+        Upc.parse(value).as_upc_e()
+
+    assert str(exc_info.value) == f"UPC-A {value!r} cannot be represented as UPC-E."
 
 
 @pytest.mark.parametrize(
