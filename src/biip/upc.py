@@ -203,6 +203,9 @@ class Upc:
             raise Exception(msg)  # noqa: TRY002  # pragma: no cover
 
         # Control that the number system digit is correct.
+        #
+        # GS1 only permits number system 0. Number system 1 is accepted because
+        # some barcode scanners can read the non-standard UPC-E1 variant.
         if number_system_digit not in (0, 1):
             msg = (
                 f"Invalid UPC-E number system for {value!r}: "
@@ -319,6 +322,12 @@ def _upc_a_to_upc_e_suppression(value: str) -> str:
     assert len(value) == 12
     assert value.isdecimal()
 
+    msg = f"UPC-A {value!r} cannot be represented as UPC-E."
+
+    if value[0] != "0":
+        # GS1 only permits UPC-E for UPC-A with number system 0.
+        raise EncodeError(msg)
+
     check_digit = int(value[11])
 
     if int(value[10]) in (5, 6, 7, 8, 9) and value[6:10] == "0000" and value[5] != "0":
@@ -337,5 +346,4 @@ def _upc_a_to_upc_e_suppression(value: str) -> str:
         # UPC-E suppression, condition D
         return f"{value[:4]}{value[9:11]}3{check_digit}"
 
-    msg = f"UPC-A {value!r} cannot be represented as UPC-E."
     raise EncodeError(msg)
