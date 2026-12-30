@@ -82,15 +82,17 @@ def test_as_upc_e_when_suppression_is_not_possible() -> None:
 @pytest.mark.parametrize(
     "value",
     [
-        "118000007964",  # Number system 1, condition C
-        "223456000077",  # Number system 2, condition A
-        "323450000018",  # Number system 3, condition B
-        "463200009714",  # Number system 4, condition C
-        "586700000934",  # Number system 5, condition D
-        "623456000075",  # Number system 6, condition A
-        "723450000016",  # Number system 7, condition B
-        "863200009712",  # Number system 8, condition C
-        "986700000932",  # Number system 9, condition D
+        # All values match a zero-suppression condition, so that only the
+        # number system prevents encoding as UPC-E.
+        "118000007964",  # Number system 1
+        "223456000077",  # Number system 2
+        "323450000018",  # Number system 3
+        "463200009714",  # Number system 4
+        "586700000934",  # Number system 5
+        "623456000075",  # Number system 6
+        "723450000016",  # Number system 7
+        "863200009712",  # Number system 8
+        "986700000932",  # Number system 9
     ],
 )
 def test_as_upc_e_when_number_system_is_not_supported(value: str) -> None:
