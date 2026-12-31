@@ -117,6 +117,12 @@ def test_extract_fails_if_unknown_code_character() -> None:
     )
 
 
+@pytest.mark.parametrize("value", ["]", "]E", "]Y", "]Yx", "]Y2a"])
+def test_extract_rejects_invalid_modifiers(value: str) -> None:
+    with pytest.raises(ParseError):
+        SymbologyIdentifier.extract(value)
+
+
 @pytest.mark.parametrize("value", ["]E0", "]C1", "]Y1a", "]Y9abcdefghi"])
 def test_len(value: str) -> None:
     assert len(SymbologyIdentifier.extract(value)) == len(value)

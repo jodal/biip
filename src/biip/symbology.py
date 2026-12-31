@@ -269,6 +269,10 @@ class SymbologyIdentifier:
             )
             raise ParseError(msg)
 
+        if len(value) < 3:
+            msg = f"Incomplete Symbology Identifier in {value!r}."
+            raise ParseError(msg)
+
         try:
             iso_symbology = ISOSymbology(value[1])
         except ValueError as exc:
@@ -279,11 +283,17 @@ class SymbologyIdentifier:
             raise ParseError(msg) from exc
 
         if iso_symbology == ISOSymbology.SYSTEM_EXPANSION:
+            if not value[2].isdecimal():
+                msg = f"Invalid modifier length in {value!r}."
+                raise ParseError(msg)
             modifiers_length = int(value[2]) + 1
         else:
             modifiers_length = 1
 
         modifiers = value[2 : 2 + modifiers_length]
+        if len(modifiers) != modifiers_length:
+            msg = f"Incomplete Symbology Identifier in {value!r}."
+            raise ParseError(msg)
 
         value = f"]{iso_symbology.value}{modifiers}"
 
