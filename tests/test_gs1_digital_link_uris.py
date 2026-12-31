@@ -225,6 +225,10 @@ def test_parse_with_invalid_element_values(
     ("value", "error"),
     [
         (
+            "https://[::1/01/09506000134352",
+            r"^Invalid URI: ",
+        ),
+        (
             # Non-URI are not allowed
             "614141123452",
             r"^Expected URI, got '614141123452'.$",

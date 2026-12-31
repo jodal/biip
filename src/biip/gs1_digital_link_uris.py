@@ -173,17 +173,18 @@ class GS1DigitalLinkURI:
         if config is None:
             config = ParseConfig()
 
-        parsed = urlsplit(value)
+        try:
+            parsed = urlsplit(value)
+        except ValueError as exc:
+            msg = f"Invalid URI: {exc}"
+            raise ParseError(msg) from exc
 
-        match parsed.scheme:
-            case "https" | "http":
-                pass
-            case "":
-                msg = f"Expected URI, got {value!r}."
-                raise ParseError(msg)
-            case scheme:
-                msg = f"Expected URI scheme to be 'http' or 'https', got {scheme!r}."
-                raise ParseError(msg)
+        if not parsed.scheme:
+            msg = f"Expected URI, got {value!r}."
+            raise ParseError(msg)
+        if parsed.scheme not in ("https", "http"):
+            msg = f"Expected URI scheme to be 'http' or 'https', got {parsed.scheme!r}."
+            raise ParseError(msg)
 
         # Consume path prefix
         path_parts = parsed.path.split("/")
