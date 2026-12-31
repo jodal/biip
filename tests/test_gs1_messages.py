@@ -469,6 +469,26 @@ def test_parse_hri_fails_if_no_pattern_matches(value: str) -> None:
 @pytest.mark.parametrize(
     "value",
     [
+        "(10)LOT(A)",  # Parenthesis in data at end of string
+        "(10)LOT(A)5(15)210526",  # Parenthesis in data before another AI
+        "(10)LOT(",  # Unclosed parenthesis
+        "(10)(15)210526",  # AI without data before another AI
+        "(15)210526(10)",  # AI without data at end of string
+    ],
+)
+def test_parse_hri_fails_if_text_is_left_over(value: str) -> None:
+    with pytest.raises(ParseError) as exc_info:
+        GS1Message.parse_hri(value)
+
+    assert str(exc_info.value) == (
+        f"Could not parse all of {value!r}. "
+        "Expected format: '(AI)DATA(AI)DATA', where DATA cannot contain '('."
+    )
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
         "(1)15210526",
     ],
 )

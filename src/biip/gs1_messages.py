@@ -246,6 +246,12 @@ class GS1Message:
                 "Expected format: '(AI)DATA(AI)DATA'."
             )
             raise ParseError(msg)
+        if re.sub(pattern, "", hri):
+            msg = (
+                f"Could not parse all of {value!r}. "
+                "Expected format: '(AI)DATA(AI)DATA', where DATA cannot contain '('."
+            )
+            raise ParseError(msg)
 
         element_strings = GS1ElementStrings()
         for ai_number, ai_data in matches:
