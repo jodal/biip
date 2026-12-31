@@ -344,13 +344,9 @@ class GS1ElementString:
             # Second and last group for amount_payable_with_currency.
             value = self.pattern_groups[-1]
 
+            # The value can have fewer digits than the number of decimals.
             num_decimals = int(self.ai.ai[3])
-            num_units = len(value) - num_decimals
-
-            units = value[:num_units]
-            decimals = value[num_units:]
-
-            decimal = Decimal(f"{units}.{decimals}")
+            decimal = Decimal(value).scaleb(-num_decimals)
         else:
             decimal = None
 
