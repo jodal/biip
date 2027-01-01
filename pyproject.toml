@@ -48,7 +48,7 @@ docs = [
     { include-group = "ruff" },
 ]
 mypy = ["mypy==2.5.0"]
-pyright = ["basedpyright==1.40.2"]
+pyright = ["basedpyright==1.40.3"]
 ruff = ["ruff==0.17.8"]
 scripts = [
     "beautifulsoup4>=4.13.3",
